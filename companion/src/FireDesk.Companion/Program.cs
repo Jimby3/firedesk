@@ -14,20 +14,41 @@ var builder = WebApplication.CreateBuilder(args);
 if (builder.Configuration["urls"] is null) builder.WebHost.UseUrls("http://10.0.0.77:47800");
 builder.Services.AddSingleton<IMedia>(_ => WindowsMedia.Create().GetAwaiter().GetResult());
 builder.Services.AddSingleton<StateHub>();
+builder.Services.AddSingleton(new Pairing(builder.Configuration["FireDesk:ConfigPath"] ?? Pairing.DefaultPath, TimeProvider.System));
 
 var app = builder.Build();
 var hub = app.Services.GetRequiredService<StateHub>();
+var pairing = app.Services.GetRequiredService<Pairing>();
+const string Cookie = "fd_token";
+bool Paired(HttpContext c) => pairing.IsValid(c.Request.Cookies[Cookie]);
+// Blocks other web pages from driving the companion through the tablet's browser.
+bool SameOrigin(HttpContext c) => c.Request.Headers.Origin is not [{ } o]
+    || Uri.TryCreate(o, UriKind.Absolute, out var u) && u.Authority == c.Request.Host.Value;
 app.UseWebSockets();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.Map("/ws", async ctx =>
 {
     if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
+    if (!SameOrigin(ctx)) { ctx.Response.StatusCode = 403; return; }
     using var ws = await ctx.WebSockets.AcceptWebSocketAsync();
+    if (!Paired(ctx)) { await ws.CloseAsync((System.Net.WebSockets.WebSocketCloseStatus)4401, "unpaired", ctx.RequestAborted); return; }
     await hub.Serve(ws, ctx.RequestAborted);
 });
-app.MapGet("/art/{key}", (string key, IMedia media) =>
-    media.Art(key) is { } bytes ? Results.File(bytes, "image/jpeg") : Results.NotFound());
+app.MapGet("/art/{key}", (string key, IMedia media, HttpContext ctx) =>
+    !Paired(ctx) ? Results.Unauthorized()
+    : media.Art(key) is { } bytes ? Results.File(bytes, "image/jpeg") : Results.NotFound());
+app.MapPost("/pair", (PairRequest body, HttpContext ctx) =>
+{
+    if (!SameOrigin(ctx)) return Results.StatusCode(403);
+    if (pairing.TryPair(body.Code) is not { } token) return Results.Json(new { message = "wrong code" }, statusCode: 403);
+    ctx.Response.Cookies.Append(Cookie, token, new CookieOptions
+    {
+        HttpOnly = true, SameSite = SameSiteMode.Strict, MaxAge = TimeSpan.FromDays(3650), Path = "/",
+    });
+    return Results.NoContent();
+});
 app.Run();
 
 public partial class Program;
+record PairRequest(string? Code);
