@@ -54,7 +54,17 @@ app.MapPost("/pair", (PairRequest body, HttpContext ctx) =>
     });
     return Results.NoContent();
 });
-app.Run();
+await app.StartAsync();
+using var exitSignal = new ManualResetEventSlim();
+var tray = new Thread(() =>
+{
+    System.Windows.Forms.Application.EnableVisualStyles();
+    System.Windows.Forms.Application.Run(new TrayContext(pairing, exitSignal));
+});
+tray.SetApartmentState(ApartmentState.STA);
+tray.Start();
+exitSignal.Wait();
+await app.StopAsync();
 
 public partial class Program;
 record PairRequest(string? Code);
