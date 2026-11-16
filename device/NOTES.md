@@ -31,3 +31,12 @@ Device: KFONWI (onyx), Fire OS 7.3.2.9 (PS7329.3856N), Android 9 / API 28, bootl
   `screensaver_activate_on_dock 0`, `screensaver_activate_on_sleep 0`. Old values: 1, 1, 0, 1, (unset).
 - After a reboot: all 9 packages stay disabled, including gemini. `amazon.speech.sim` still runs but uses 0% CPU.
 - No ADB step is needed after boot.
+
+## FireDesk Home hijack and settings (2026-11-15, Slice 2 Task 5)
+
+- `device/apply-setup.sh` old values: `enabled_accessibility_services` unset, `accessibility_enabled 0`, `stay_on_while_plugged_in 7`.
+- Android 9 holds every app start for 5 s after Home (app-switch delay). A PendingIntent start waits too.
+- Catching Home with an accessibility key filter fails: Fire OS starts the launcher before the filter sees the key.
+- Fix: `HomeService` draws a full-screen accessibility overlay ("FireDesk" cover) about 0.1 s after the launcher shows. An overlay is not an app start, so no delay. FireDesk returns about 5 s later and removes the cover.
+- Fire OS dims despite `stay_on_while_plugged_in`. `MainActivity` sets `FLAG_KEEP_SCREEN_ON`.
+- Once, `enabled_accessibility_services` was found empty after on/off tests. Cause unknown. A reinstall does not clear it. Rerun `apply-setup.sh` if Home stops returning to FireDesk.

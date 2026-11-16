@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceError
@@ -28,6 +29,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Stay full bright while FireDesk shows, plugged in or not. Fire OS dims despite stay_on_while_plugged_in.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         CookieManager.getInstance().setAcceptCookie(true)
         offline = layoutInflater.inflate(R.layout.offline, null)
         web = WebView(this).apply {

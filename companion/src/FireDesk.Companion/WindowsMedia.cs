@@ -69,8 +69,9 @@ public sealed class WindowsMedia : IMedia, IDisposable
                 if (readArt)
                 {
                     (art, artKey) = await ReadArt(props.Thumbnail);
-                    if (art != null && !string.IsNullOrEmpty(props.Title) && await Width(art) < 200)
-                        _ = Upgrade(artKey!, props.Title, props.Artist);
+                    // Spotify sends no art for some tracks; browsers send a small one. Both get the YouTube lookup.
+                    if (!string.IsNullOrEmpty(props.Title) && (art == null || await Width(art) < 200))
+                        _ = Upgrade(artKey, props.Title, props.Artist);
                 }
                 var tl = s.GetTimelineProperties();
                 var status = s.GetPlaybackInfo().PlaybackStatus switch
@@ -102,13 +103,13 @@ public sealed class WindowsMedia : IMedia, IDisposable
     }
 
     /// Swaps in the full YouTube thumbnail if the track has not changed meanwhile.
-    async Task Upgrade(string smallKey, string title, string? channel)
+    async Task Upgrade(string? smallKey, string title, string? channel)
     {
         if (await YouTubeArt.Find(title, channel) is not { } big) return;
         await gate.WaitAsync();
         try
         {
-            if (artKey != smallKey) return;
+            if (artKey != smallKey || Current.Title != title) return;
             art = big;
             artKey = Key(big);
             Current = Current with { ArtKey = artKey };

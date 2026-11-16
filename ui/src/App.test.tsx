@@ -53,6 +53,11 @@ describe('App', () => {
     expect(r.container.querySelector('.art')!.className).toBe('art vinyl');
   });
 
+  it('spotify without art is still a record', () => {
+    const r = render(<App media={{ ...playing, app: 'Spotify.exe', artKey: null }} status="open" send={vi.fn()} />);
+    expect(r.container.querySelector('.art')!.className).toBe('art vinyl spin');
+  });
+
   it('browser art is not a record', () => {
     const r = render(<App media={{ ...playing, app: 'Chrome' }} status="open" send={vi.fn()} />);
     expect(r.container.querySelector('.art')!.className).toBe('art');

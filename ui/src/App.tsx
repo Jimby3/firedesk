@@ -75,10 +75,10 @@ export function App({ media, status, send, onPaired = () => {} }: Props) {
         onScroll={e => setPageIdx(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
       <section class="page" aria-label="Media">
         <div class="media">
-          {m.artKey
+          {m.artKey || vinyl
             ? <div class={vinyl ? `art vinyl${playing ? ' spin' : ''}` : 'art'}>
-                <img class="art-img" src={`/art/${m.artKey}`} alt="Album art" onLoad={capArt} />
-                <img class="art-bg" src={`/art/${m.artKey}`} alt="" aria-hidden="true" />
+                {m.artKey && <img class="art-img" src={`/art/${m.artKey}`} alt="Album art" onLoad={capArt} />}
+                {m.artKey && <img class="art-bg" src={`/art/${m.artKey}`} alt="" aria-hidden="true" />}
               </div>
             : <div class="art art-placeholder" role="img" aria-label="No album art" />}
           <div class="meta">

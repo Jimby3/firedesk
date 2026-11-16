@@ -12,3 +12,7 @@ adb shell settings put secure alexa_enabled 1
 adb shell settings put secure multimodal_enabled 1
 adb shell settings put secure screensaver_enabled 0
 adb shell settings put secure screensaver_activate_on_dock 1
+# FireDesk Home hijack (apply-setup.sh). Old values from 2026-11-15: services unset, accessibility_enabled 0.
+# stay_on_while_plugged_in was already 7 before apply-setup.sh, so it needs no undo.
+adb shell settings delete secure enabled_accessibility_services
+adb shell settings put secure accessibility_enabled 0

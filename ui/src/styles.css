@@ -45,7 +45,7 @@ body { background: var(--bg); color: var(--text);
     repeating-radial-gradient(circle closest-side, var(--vinyl) 0 1.5px, var(--vinyl-groove) 1.5px 3px); }
 .art.vinyl .art-bg { display: none; }
 .art.vinyl .art-img { width: 48%; height: auto; max-height: none; aspect-ratio: 1; object-fit: cover; border-radius: 50%;
-  animation: spin 1.8s linear infinite paused; will-change: transform; }
+  animation: spin 3.6s linear infinite paused; will-change: transform; }
 .art.vinyl.spin .art-img { animation-play-state: running; }
 .art.vinyl::after { content: ''; grid-area: 1 / 1; z-index: 2; width: 3%; aspect-ratio: 1; border-radius: 50%; background: var(--bg); }
 @keyframes spin { to { transform: rotate(1turn); } }
