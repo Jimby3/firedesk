@@ -1,0 +1,68 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import type { MediaState, Status } from './connection';
+
+const ICON = {
+  prev: 'M6 6h2v12H6zm3.5 6 8.5 6V6z',
+  pause: 'M6 5h4v14H6zm8 0h4v14h-4z',
+  play: 'M8 5v14l11-7z',
+  next: 'M16 6h2v12h-2zM6 18l8.5-6L6 6z',
+};
+const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+
+const STATUS_TEXT: Record<Status, string> = { connecting: 'Connecting', open: 'Connected', reconnecting: 'Reconnecting' };
+
+const time = (ms: number) => {
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+function useNow(ms: number) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(t); }, [ms]);
+  return now;
+}
+
+type Props = { media: MediaState | null; status: Status; send: (id: string) => void };
+
+export function App({ media, status, send }: Props) {
+  const now = useNow(1000);
+  const receivedAt = useMemo(() => Date.now(), [media]);
+  const m = media ?? { title: null, artist: null, album: null, status: 'none', artKey: null, positionMs: 0, durationMs: 0 };
+  const idle = m.status === 'none';
+  const live = status === 'open' && !idle;
+  const pos = Math.min(m.durationMs, m.positionMs + (m.status === 'playing' ? now - receivedAt : 0));
+  const pct = m.durationMs ? (pos / m.durationMs) * 100 : 0;
+  const sub = [m.artist, m.album].filter(Boolean).join(' · ');
+  const playing = m.status === 'playing';
+
+  return (
+    <div class="app">
+      <header class="bar">
+        <span class="status"><span class={status === 'open' ? 'dot ok' : 'dot warn'} />{STATUS_TEXT[status]}</span>
+        <span>{new Date(now).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
+      </header>
+      <main class="page" aria-label="Media">
+        <div class="media">
+          {m.artKey
+            ? <img class="art" src={`/art/${m.artKey}`} alt="Album art" />
+            : <div class="art art-placeholder" role="img" aria-label="No album art" />}
+          <div class="meta">
+            <h1>{idle ? 'Nothing playing' : m.title}</h1>
+            <p>{idle ? 'Start music on the PC' : sub}</p>
+            <div class="seek">
+              <div class="track"><i style={{ width: `${pct}%` }} /></div>
+              <div class="times"><span>{time(pos)}</span><span>{time(m.durationMs)}</span></div>
+            </div>
+            <div class="controls">
+              <button class="btn" aria-label="Previous" disabled={!live} onClick={() => send('media.previous')}><Icon d={ICON.prev} /></button>
+              <button class="btn play" aria-label={playing ? 'Pause' : 'Play'} disabled={!live} onClick={() => send('media.playPause')}>
+                <Icon d={playing ? ICON.pause : ICON.play} />
+              </button>
+              <button class="btn" aria-label="Next" disabled={!live} onClick={() => send('media.next')}><Icon d={ICON.next} /></button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
