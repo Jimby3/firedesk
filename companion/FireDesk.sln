@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{DF6D0750-4A93-4BB8-9E00-8302CC30AA31}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FireDesk.Companion", "src\FireDesk.Companion\FireDesk.Companion.csproj", "{22F49B79-A3A9-4193-A1B3-4A3E8C581C2D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{D37AE1AB-50F3-4471-BEFE-73FBCD3EE14F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FireDesk.Companion.Tests", "tests\FireDesk.Companion.Tests\FireDesk.Companion.Tests.csproj", "{0E06D971-7B51-4BBC-8082-A0F8EDA46EFC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{22F49B79-A3A9-4193-A1B3-4A3E8C581C2D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22F49B79-A3A9-4193-A1B3-4A3E8C581C2D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22F49B79-A3A9-4193-A1B3-4A3E8C581C2D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22F49B79-A3A9-4193-A1B3-4A3E8C581C2D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0E06D971-7B51-4BBC-8082-A0F8EDA46EFC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0E06D971-7B51-4BBC-8082-A0F8EDA46EFC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0E06D971-7B51-4BBC-8082-A0F8EDA46EFC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0E06D971-7B51-4BBC-8082-A0F8EDA46EFC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{22F49B79-A3A9-4193-A1B3-4A3E8C581C2D} = {DF6D0750-4A93-4BB8-9E00-8302CC30AA31}
+		{0E06D971-7B51-4BBC-8082-A0F8EDA46EFC} = {D37AE1AB-50F3-4471-BEFE-73FBCD3EE14F}
+	EndGlobalSection
+EndGlobal
