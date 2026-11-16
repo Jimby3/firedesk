@@ -3,8 +3,12 @@ using FireDesk.Companion;
 if (args.Contains("--probe"))
 {
     var probe = await WindowsMedia.Create();
-    probe.Changed += () => Console.WriteLine(Protocol.Write(probe.Current));
-    Console.WriteLine(Protocol.Write(probe.Current));
+    using var vol = new WindowsVolume();
+    void Print(object o) => Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} {Protocol.Write(o)}");
+    probe.Changed += () => Print(probe.Current);
+    vol.Changed += () => Print(vol.Current);
+    Print(probe.Current);
+    Print(vol.Current);
     Console.ReadLine();
     return;
 }
