@@ -34,10 +34,16 @@ body { background: var(--bg); color: var(--text);
   margin-top: var(--s-1); font-variant-numeric: tabular-nums; }
 .controls { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-3); }
 button { touch-action: manipulation; }
-.btn { display: grid; place-items: center; background: var(--surface-2); border: 0; color: var(--text);
+.btn { flex: none; display: grid; place-items: center; background: var(--surface-2); border: 0; color: var(--text);
   width: 64px; height: 64px; border-radius: 50%; }
 .btn.play { width: 84px; height: 84px; background: var(--text); color: var(--bg); }
 .btn:disabled { opacity: .35; }
 .pressed { transform: scale(.94); filter: brightness(1.35); }
 svg { width: 26px; height: 26px; fill: currentColor; }
 .play svg { width: 34px; height: 34px; }
+
+/* Landscape is the target. Portrait stacks so nothing clips. */
+@media (orientation: portrait) {
+  .media { grid-template-columns: 1fr; align-content: center; }
+  .art { height: auto; width: min(100%, 400px); justify-self: center; }
+}
