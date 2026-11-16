@@ -12,6 +12,7 @@ namespace FireDesk.Companion.Tests;
 public class ServerTests : IDisposable
 {
     readonly FakeMedia media = new();
+    readonly FakeVolume volume = new();
     readonly string config = Path.Combine(Path.GetTempPath(), $"fd-{Guid.NewGuid():N}.json");
     readonly WebApplicationFactory<Program> factory;
     readonly string cookie;
@@ -24,7 +25,7 @@ public class ServerTests : IDisposable
         {
             b.UseSetting("FireDesk:ConfigPath", config);
             b.UseSetting("FireDesk:PingSeconds", pingSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            b.ConfigureTestServices(s => s.AddSingleton<IMedia>(media));
+            b.ConfigureTestServices(s => { s.AddSingleton<IMedia>(media); s.AddSingleton<IVolume>(volume); });
         });
         var pairing = factory.Services.GetRequiredService<Pairing>();
         var res = Pair(pairing.Code).Result;
@@ -151,5 +152,27 @@ public class ServerTests : IDisposable
         var ws = await fast.Connect();
         Assert.Equal("state", (await Read(ws)).GetProperty("type").GetString());
         Assert.Equal("ping", (await Read(ws)).GetProperty("type").GetString());
+    }
+
+    [Fact]
+    public async Task State_has_volume_and_playing_app()
+    {
+        media.Current = media.Current with { App = "Spotify.exe" };
+        var v = (await Read(await Connect())).GetProperty("volume");
+        Assert.Equal(0.5, v.GetProperty("master").GetProperty("level").GetDouble());
+        Assert.Equal("spotify", v.GetProperty("apps")[0].GetProperty("key").GetString());
+        Assert.Equal("spotify", v.GetProperty("playing").GetString());
+    }
+
+    [Fact]
+    public async Task Volume_change_broadcasts_state()
+    {
+        var ws = await Connect();
+        await Read(ws);
+        volume.Current = volume.Current with { Master = new(0.9, true) };
+        volume.Raise();
+        var master = (await Read(ws)).GetProperty("volume").GetProperty("master");
+        Assert.Equal(0.9, master.GetProperty("level").GetDouble());
+        Assert.True(master.GetProperty("muted").GetBoolean());
     }
 }

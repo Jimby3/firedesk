@@ -4,19 +4,22 @@ using System.Text;
 
 namespace FireDesk.Companion;
 
-/// Open tablet sockets. Sends state on connect and on every media change, routes actions.
+/// Open tablet sockets. Sends state on connect and on every media or volume change, routes actions.
 public class StateHub
 {
     const int MaxMessage = 16 * 1024;
     readonly IMedia media;
+    readonly IVolume volume;
     readonly ActionRouter router;
     readonly ConcurrentDictionary<WebSocket, SemaphoreSlim> sockets = new();
 
-    public StateHub(IMedia media, TimeSpan pingEvery)
+    public StateHub(IMedia media, IVolume volume, TimeSpan pingEvery)
     {
         this.media = media;
-        router = new ActionRouter(media);
+        this.volume = volume;
+        router = new ActionRouter(media, volume);
         media.Changed += () => _ = Broadcast(State());
+        volume.Changed += () => _ = Broadcast(State());
         _ = Ping(pingEvery);
     }
 
@@ -27,7 +30,12 @@ public class StateHub
         while (await timer.WaitForNextTickAsync()) await Broadcast("""{"type":"ping"}""");
     }
 
-    string State() => Protocol.Write(new StateMsg(media.Current));
+    string State()
+    {
+        var m = media.Current;
+        var v = volume.Current;
+        return Protocol.Write(new StateMsg(m, v with { Playing = AppMatch.Playing(m.App, v.Apps) }));
+    }
 
     public async Task Serve(WebSocket ws, CancellationToken ct)
     {
