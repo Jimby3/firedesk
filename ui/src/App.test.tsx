@@ -46,6 +46,18 @@ describe('App', () => {
     expect(r.getByText('Media', { selector: 'button' }).getAttribute('aria-current')).toBe('false');
   });
 
+  it('spotify art is a record that spins only while playing', () => {
+    const r = render(<App media={{ ...playing, app: 'Spotify.exe' }} status="open" send={vi.fn()} />);
+    expect(r.container.querySelector('.art')!.className).toBe('art vinyl spin');
+    r.rerender(<App media={{ ...playing, app: 'Spotify.exe', status: 'paused' }} status="open" send={vi.fn()} />);
+    expect(r.container.querySelector('.art')!.className).toBe('art vinyl');
+  });
+
+  it('browser art is not a record', () => {
+    const r = render(<App media={{ ...playing, app: 'Chrome' }} status="open" send={vi.fn()} />);
+    expect(r.container.querySelector('.art')!.className).toBe('art');
+  });
+
   it('play tap sends action', () => {
     const send = vi.fn();
     const r = render(<App media={playing} status="open" send={send} />);

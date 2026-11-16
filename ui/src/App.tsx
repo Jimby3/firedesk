@@ -58,6 +58,7 @@ export function App({ media, status, send, onPaired = () => {} }: Props) {
   const pct = m.durationMs ? (pos / m.durationMs) * 100 : 0;
   const sub = [m.artist, m.album].filter(Boolean).join(' · ');
   const playing = m.status === 'playing';
+  const vinyl = /spotify/i.test(m.app ?? '');
   const pages = useRef<HTMLElement>(null);
   const [pageIdx, setPageIdx] = useState(0);
 
@@ -75,7 +76,7 @@ export function App({ media, status, send, onPaired = () => {} }: Props) {
       <section class="page" aria-label="Media">
         <div class="media">
           {m.artKey
-            ? <div class="art">
+            ? <div class={vinyl ? `art vinyl${playing ? ' spin' : ''}` : 'art'}>
                 <img class="art-img" src={`/art/${m.artKey}`} alt="Album art" onLoad={capArt} />
                 <img class="art-bg" src={`/art/${m.artKey}`} alt="" aria-hidden="true" />
               </div>

@@ -2,6 +2,7 @@ export type MediaState = {
   title: string | null; artist: string | null; album: string | null;
   status: 'playing' | 'paused' | 'stopped' | 'none';
   artKey: string | null; positionMs: number; durationMs: number;
+  app?: string | null;
 };
 export type Status = 'connecting' | 'open' | 'reconnecting' | 'unpaired';
 
