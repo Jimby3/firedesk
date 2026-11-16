@@ -12,6 +12,7 @@ const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="tru
 
 const STATUS_TEXT: Record<Status, string> = { connecting: 'Connecting', open: 'Connected', reconnecting: 'Reconnecting', unpaired: 'Not paired' };
 const EXIT_HOLD_MS = 3000;
+const PAGES = ['Media', 'Macros'];
 
 declare global { interface Window { FireDesk?: { exit(): void } } }
 
@@ -39,6 +40,13 @@ function useExitHold() {
   return { onPointerDown: start, onPointerUp: cancel, onPointerLeave: cancel, onPointerCancel: cancel };
 }
 
+// Browsers give Windows tiny video thumbnails (150x83). Show them at most 2x size, uncropped.
+function capArt(e: Event) {
+  const i = e.currentTarget as HTMLImageElement;
+  i.style.setProperty('--w', `${i.naturalWidth * 2}px`);
+  i.style.setProperty('--h', `${i.naturalHeight * 2}px`);
+}
+
 export function App({ media, status, send, onPaired = () => {} }: Props) {
   const now = useNow(1000);
   const exitHold = useExitHold();
@@ -50,6 +58,8 @@ export function App({ media, status, send, onPaired = () => {} }: Props) {
   const pct = m.durationMs ? (pos / m.durationMs) * 100 : 0;
   const sub = [m.artist, m.album].filter(Boolean).join(' · ');
   const playing = m.status === 'playing';
+  const pages = useRef<HTMLElement>(null);
+  const [pageIdx, setPageIdx] = useState(0);
 
   return (
     <div class="app">
@@ -60,10 +70,15 @@ export function App({ media, status, send, onPaired = () => {} }: Props) {
         </span>
       </header>
       {status === 'unpaired' ? <main class="page"><PairScreen onPaired={onPaired} /></main> :
-      <main class="page" aria-label="Media">
+      <main class="pages" ref={pages}
+        onScroll={e => setPageIdx(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+      <section class="page" aria-label="Media">
         <div class="media">
           {m.artKey
-            ? <img class="art" src={`/art/${m.artKey}`} alt="Album art" />
+            ? <div class="art">
+                <img class="art-img" src={`/art/${m.artKey}`} alt="Album art" onLoad={capArt} />
+                <img class="art-bg" src={`/art/${m.artKey}`} alt="" aria-hidden="true" />
+              </div>
             : <div class="art art-placeholder" role="img" aria-label="No album art" />}
           <div class="meta">
             <h1>{idle ? 'Nothing playing' : m.title}</h1>
@@ -81,7 +96,21 @@ export function App({ media, status, send, onPaired = () => {} }: Props) {
             </div>
           </div>
         </div>
+      </section>
+      <section class="page empty" aria-label="Macros">
+        <h2>Macros</h2>
+        <p>PC shortcuts and app launchers come here next.</p>
+      </section>
       </main>}
+      {status !== 'unpaired' &&
+        <nav class="nav">
+          {PAGES.map((name, i) => (
+            <button key={name} aria-current={i === pageIdx}
+              onClick={() => pages.current!.scrollTo({ left: i * pages.current!.clientWidth, behavior: 'smooth' })}>
+              {name}
+            </button>
+          ))}
+        </nav>}
     </div>
   );
 }

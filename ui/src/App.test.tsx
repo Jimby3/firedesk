@@ -26,6 +26,26 @@ describe('App', () => {
     expect(r.container.querySelector('img')!.getAttribute('src')).toBe('/art/abc');
   });
 
+  it('art is capped at 2x its pixel size', () => {
+    const r = render(<App media={playing} status="open" send={vi.fn()} />);
+    const img = r.getByAltText('Album art') as HTMLImageElement;
+    Object.defineProperty(img, 'naturalWidth', { value: 150 });
+    Object.defineProperty(img, 'naturalHeight', { value: 83 });
+    fireEvent.load(img);
+    expect(img.style.getPropertyValue('--w')).toBe('300px');
+    expect(img.style.getPropertyValue('--h')).toBe('166px');
+  });
+
+  it('swiping to the second page marks its tab current', () => {
+    const r = render(<App media={playing} status="open" send={vi.fn()} />);
+    const pages = r.container.querySelector('.pages')!;
+    Object.defineProperty(pages, 'clientWidth', { value: 960 });
+    pages.scrollLeft = 960;
+    fireEvent.scroll(pages);
+    expect(r.getByText('Macros', { selector: 'button' }).getAttribute('aria-current')).toBe('true');
+    expect(r.getByText('Media', { selector: 'button' }).getAttribute('aria-current')).toBe('false');
+  });
+
   it('play tap sends action', () => {
     const send = vi.fn();
     const r = render(<App media={playing} status="open" send={send} />);
