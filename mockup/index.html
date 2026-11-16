@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>FireDesk mockup</title>
+<!-- Throwaway spike. Fake data. Not product code. -->
+<style>
+:root {
+  --bg: #0e1013; --surface: #171a1f; --surface-2: #20242b; --line: #2a2f37;
+  --text: #e8eaed; --text-2: #9aa1ab; --accent: #4fb477; --warn: #e0a84a; --danger: #e06a5c;
+  --r-sm: 10px; --r-md: 16px; --r-lg: 22px;
+  --s-1: 6px; --s-2: 12px; --s-3: 18px; --s-4: 28px;
+  --t-sm: 13px; --t-md: 16px; --t-lg: 22px; --t-xl: 30px;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text);
+  font: var(--t-md)/1.35 system-ui, Roboto, sans-serif; overflow: hidden;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.app { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+.bar { display: flex; justify-content: space-between; align-items: center;
+  padding: var(--s-1) var(--s-3); color: var(--text-2); font-size: var(--t-sm); }
+.status { display: flex; align-items: center; gap: var(--s-1); }
+.dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.pages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.pages::-webkit-scrollbar { display: none; }
+.page { flex: 0 0 100%; scroll-snap-align: start; padding: 0 var(--s-3) var(--s-2); min-height: 0; }
+.nav { display: flex; justify-content: center; gap: var(--s-2); padding: var(--s-1) 0 var(--s-2); }
+.nav button { background: none; border: 0; color: var(--text-2); font: inherit; font-size: var(--t-sm);
+  padding: var(--s-1) var(--s-3); border-radius: 999px; min-height: 40px; }
+.nav button[aria-current="true"] { background: var(--surface-2); color: var(--text); }
+
+/* Media */
+.media { display: grid; grid-template-columns: auto 1fr; gap: var(--s-4); height: 100%; align-items: center; }
+.art { height: min(100%, 360px); aspect-ratio: 1; border-radius: var(--r-lg);
+  background: linear-gradient(135deg, #3b5f8a, #8a3b6f 60%, #d08a3b); }
+.meta h1 { font-size: var(--t-xl); font-weight: 650; }
+.meta p { color: var(--text-2); font-size: var(--t-lg); margin-top: var(--s-1); }
+.seek { margin-top: var(--s-4); }
+.track { height: 6px; background: var(--surface-2); border-radius: 3px; }
+.track i { display: block; width: 38%; height: 100%; background: var(--text); border-radius: 3px; }
+.times { display: flex; justify-content: space-between; color: var(--text-2); font-size: var(--t-sm); margin-top: var(--s-1); font-variant-numeric: tabular-nums; }
+.controls { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-3); }
+.btn { display: grid; place-items: center; background: var(--surface-2); border: 0; color: var(--text);
+  width: 64px; height: 64px; border-radius: 50%; }
+.btn.play { width: 84px; height: 84px; background: var(--text); color: var(--bg); }
+.pressed { transform: scale(.94); filter: brightness(1.35); }
+button { touch-action: manipulation; }
+.pages { touch-action: pan-x; }
+.vol { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-4); color: var(--text-2); }
+.vol .track { flex: 1; } .vol .track i { width: 64%; background: var(--accent); }
+svg { width: 26px; height: 26px; fill: currentColor; }
+.play svg { width: 34px; height: 34px; }
+
+/* Macros */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: var(--s-2); height: 100%; }
+.key { display: flex; flex-direction: column; justify-content: space-between; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-3); color: var(--text); text-align: left; font: inherit; }
+.key b { font-weight: 600; } .key small { color: var(--text-2); font-size: var(--t-sm); }
+.key.on { border-color: var(--danger); } .key.on svg { color: var(--danger); }
+
+/* Monitor */
+.monitor { height: 100%; border: 1px dashed var(--line); border-radius: var(--r-md); display: grid; place-items: center; text-align: center; color: var(--text-2); }
+.monitor h2 { color: var(--text); font-size: var(--t-lg); font-weight: 600; margin-bottom: var(--s-1); }
+.monitor .cta { margin-top: var(--s-3); background: var(--surface-2); color: var(--text); border: 0; border-radius: var(--r-sm); padding: var(--s-2) var(--s-4); font: inherit; min-height: 48px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <span class="status"><span class="dot-ok"></span>Jimmy-PC</span>
+    <span id="clock">--:--</span>
+  </header>
+
+  <main class="pages" id="pages">
+    <section class="page" aria-label="Media">
+      <div class="media">
+        <div class="art" role="img" aria-label="Album art"></div>
+        <div class="meta">
+          <h1>Midnight City</h1>
+          <p>M83 · Hurry Up, We're Dreaming</p>
+          <div class="seek"><div class="track"><i></i></div>
+            <div class="times"><span>1:34</span><span>4:03</span></div></div>
+          <div class="controls">
+            <button class="btn" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+            <button class="btn play" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+            <button class="btn" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+          </div>
+          <div class="vol"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><div class="track"><i></i></div><span>64</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" aria-label="Macros">
+      <div class="grid">
+        <button class="key on"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg><span><b>Mic muted</b><br><small>Discord</small></span></button>
+        <button class="key"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h3v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h3a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg><span><b>Deafen</b><br><small>Discord</small></span></button>
+        <button class="key"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H4zm-2 12h20v2H2z"/></svg><span><b>Speakers</b><br><small>Audio output</small></span></button>
+        <button class="key"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.3.9z"/></svg><span><b>Spotify</b><br><small>Launch</small></span></button>
+        <button class="key"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg><span><b>Screenshot</b><br><small>Win+Shift+S</small></span></button>
+        <button class="key"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zm6 14h6v2H9z"/></svg><span><b>Show desktop</b><br><small>Win+D</small></span></button>
+        <button class="key"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span><b>Steam</b><br><small>Launch</small></span></button>
+        <button class="key"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H5v12h14V10h-2V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3z"/></svg><span><b>Lock PC</b><br><small>Win+L</small></span></button>
+        <button class="key"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg><span><b>Record clip</b><br><small>Alt+F10</small></span></button>
+        <button class="key"><svg viewBox="0 0 24 24"><path d="M3 10h4v10H3zm7-6h4v16h-4zm7 9h4v7h-4z"/></svg><span><b>Mixer</b><br><small>Page</small></span></button>
+        <button class="key"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 3h-2.1a7 7 0 0 0-1-2.4l1.5-1.5-1.4-1.4-1.5 1.5a7 7 0 0 0-2.5-1V3h-2v2.2a7 7 0 0 0-2.4 1L8 4.7 6.6 6.1 8.1 7.6a7 7 0 0 0-1 2.4H5v2h2.1a7 7 0 0 0 1 2.5l-1.5 1.5L8 17.4l1.5-1.5a7 7 0 0 0 2.5 1V19h2v-2.1a7 7 0 0 0 2.4-1l1.5 1.5 1.4-1.4-1.5-1.5a7 7 0 0 0 1-2.5H21z"/></svg><span><b>Settings</b><br><small>FireDesk</small></span></button>
+        <button class="key"><svg viewBox="0 0 24 24"><path d="M11 5h2v14h-2zm-6 6h14v2H5z"/></svg><span><b>Add</b><br><small>New macro</small></span></button>
+      </div>
+    </section>
+
+    <section class="page" aria-label="Monitor">
+      <div class="monitor"><div>
+        <h2>Display 3</h2>
+        <p>Windows desktop streams here, 1280×800.<br>Swipe from the bottom bar to leave this page.</p>
+        <button class="cta">Connect display</button>
+      </div></div>
+    </section>
+  </main>
+
+  <nav class="nav" id="nav">
+    <button aria-current="true" data-i="0">Media</button>
+    <button data-i="1">Macros</button>
+    <button data-i="2">Monitor</button>
+  </nav>
+</div>
+<script>
+const pages = document.getElementById('pages'), tabs = [...document.querySelectorAll('#nav button')];
+tabs.forEach(b => b.onclick = () => pages.scrollTo({ left: b.dataset.i * pages.clientWidth, behavior: 'smooth' }));
+pages.addEventListener('scroll', () => {
+  const i = Math.round(pages.scrollLeft / pages.clientWidth);
+  tabs.forEach((b, j) => b.setAttribute('aria-current', j === i));
+}, { passive: true });
+// Instant press feedback on pointerdown, not after the browser's tap delay.
+document.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) b.classList.add('pressed'); });
+['pointerup','pointercancel','pointerleave'].forEach(t => document.addEventListener(t, () => document.querySelectorAll('.pressed').forEach(b => b.classList.remove('pressed'))));
+document.querySelectorAll('.key').forEach(k => k.onclick = () => k.classList.toggle('on'));
+// Fake playback so the media page reacts.
+const play = document.querySelector('.play'), bar = document.querySelector('.seek i'), cur = document.querySelector('.times span');
+const PAUSE = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>', PLAY = '<path d="M8 5v14l11-7z"/>';
+let playing = true, pos = 94; const len = 243;
+play.onclick = () => { playing = !playing; play.querySelector('svg').innerHTML = playing ? PAUSE : PLAY; };
+setInterval(() => { if (!playing) return; pos = (pos + 1) % len; bar.style.width = (pos / len * 100) + '%'; cur.textContent = Math.floor(pos / 60) + ':' + String(pos % 60).padStart(2, '0'); }, 1000);
+const tick = () => document.getElementById('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+tick(); setInterval(tick, 10000);
+// Spike only: first tap hides the browser UI. The real app is fullscreen from start.
+document.addEventListener('click', () => document.fullscreenElement || document.documentElement.requestFullscreen?.().catch(() => {}));
+</script>
+</body>
+</html>
