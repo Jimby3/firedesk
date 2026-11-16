@@ -13,6 +13,7 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import android.webkit.WebChromeClient
 import android.webkit.WebViewClient
 
 /** Fullscreen WebView on the companion UI. Native offline screen until the first load works. */
@@ -38,6 +39,7 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             addJavascriptInterface(Bridge(), "FireDesk")
+            webChromeClient = WebChromeClient() // Without one, the WebView drops JS confirm() and it returns false.
             webViewClient = object : WebViewClient() {
                 override fun onReceivedError(v: WebView, req: WebResourceRequest, err: WebResourceError) {
                     if (req.isForMainFrame) failed = true

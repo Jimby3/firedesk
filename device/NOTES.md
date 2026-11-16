@@ -43,3 +43,4 @@ Device: KFONWI (onyx), Fire OS 7.3.2.9 (PS7329.3856N), Android 9 / API 28, bootl
 - Boot fix: Android ignores accessibility services that are not direct-boot aware at boot, and then drops them from `enabled_accessibility_services`. `HomeService` is now `directBootAware`, Kiosk uses device-protected storage, and the service opens FireDesk on `ACTION_USER_UNLOCKED`.
 - Lock screen: `locksettings set-disabled true` (old value `false`). No PIN is set. Undo in `restore-debloat.sh`.
 - Verified 2026-11-15: reboot after a 30 s wait opens FireDesk with media and no taps.
+- Exit gesture verified 2026-11-15: hold the clock 3 s, OK, and the launcher stays through Home. Reopening FireDesk re-arms the hijack. The WebView needs a WebChromeClient, or confirm() returns false silently.
