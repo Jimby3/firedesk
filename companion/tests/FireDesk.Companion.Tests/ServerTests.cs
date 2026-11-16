@@ -16,11 +16,14 @@ public class ServerTests : IDisposable
     readonly WebApplicationFactory<Program> factory;
     readonly string cookie;
 
-    public ServerTests()
+    public ServerTests() : this(10.0) { }
+
+    ServerTests(double pingSeconds)
     {
         factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
             b.UseSetting("FireDesk:ConfigPath", config);
+            b.UseSetting("FireDesk:PingSeconds", pingSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture));
             b.ConfigureTestServices(s => s.AddSingleton<IMedia>(media));
         });
         var pairing = factory.Services.GetRequiredService<Pairing>();
@@ -139,5 +142,14 @@ public class ServerTests : IDisposable
     {
         var code = factory.Services.GetRequiredService<Pairing>().Code;
         Assert.Equal(HttpStatusCode.Forbidden, (await Pair(code, "http://evil")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Ping_every_interval()
+    {
+        using var fast = new ServerTests(0.1);
+        var ws = await fast.Connect();
+        Assert.Equal("state", (await Read(ws)).GetProperty("type").GetString());
+        Assert.Equal("ping", (await Read(ws)).GetProperty("type").GetString());
     }
 }

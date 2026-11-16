@@ -13,7 +13,8 @@ var builder = WebApplication.CreateBuilder(args);
 // LAN interface only, never 0.0.0.0. Override with --urls.
 if (builder.Configuration["urls"] is null) builder.WebHost.UseUrls("http://10.0.0.77:47800");
 builder.Services.AddSingleton<IMedia>(_ => WindowsMedia.Create().GetAwaiter().GetResult());
-builder.Services.AddSingleton<StateHub>();
+builder.Services.AddSingleton(sp => new StateHub(sp.GetRequiredService<IMedia>(),
+    TimeSpan.FromSeconds(builder.Configuration.GetValue("FireDesk:PingSeconds", 10.0))));
 builder.Services.AddSingleton(new Pairing(builder.Configuration["FireDesk:ConfigPath"] ?? Pairing.DefaultPath, TimeProvider.System));
 
 var app = builder.Build();

@@ -12,11 +12,19 @@ public class StateHub
     readonly ActionRouter router;
     readonly ConcurrentDictionary<WebSocket, SemaphoreSlim> sockets = new();
 
-    public StateHub(IMedia media)
+    public StateHub(IMedia media, TimeSpan pingEvery)
     {
         this.media = media;
         router = new ActionRouter(media);
-        media.Changed += () => _ = Broadcast();
+        media.Changed += () => _ = Broadcast(State());
+        _ = Ping(pingEvery);
+    }
+
+    /// Lets the tablet notice a dead link that never closed.
+    async Task Ping(TimeSpan every)
+    {
+        using var timer = new PeriodicTimer(every);
+        while (await timer.WaitForNextTickAsync()) await Broadcast("""{"type":"ping"}""");
     }
 
     string State() => Protocol.Write(new StateMsg(media.Current));
@@ -35,9 +43,8 @@ public class StateHub
         finally { sockets.TryRemove(ws, out _); }
     }
 
-    async Task Broadcast()
+    async Task Broadcast(string text)
     {
-        var text = State();
         foreach (var (ws, gate) in sockets)
         {
             try { await Send(ws, gate, text); }
