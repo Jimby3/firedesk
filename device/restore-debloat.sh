@@ -16,3 +16,5 @@ adb shell settings put secure screensaver_activate_on_dock 1
 # stay_on_while_plugged_in was already 7 before apply-setup.sh, so it needs no undo.
 adb shell settings delete secure enabled_accessibility_services
 adb shell settings put secure accessibility_enabled 0
+# Lock screen (apply-setup.sh). Old value 2026-11-15: false.
+adb shell locksettings set-disabled false

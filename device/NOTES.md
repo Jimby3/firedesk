@@ -40,3 +40,6 @@ Device: KFONWI (onyx), Fire OS 7.3.2.9 (PS7329.3856N), Android 9 / API 28, bootl
 - Fix: `HomeService` draws a full-screen accessibility overlay ("FireDesk" cover) about 0.1 s after the launcher shows. An overlay is not an app start, so no delay. FireDesk returns about 5 s later and removes the cover.
 - Fire OS dims despite `stay_on_while_plugged_in`. `MainActivity` sets `FLAG_KEEP_SCREEN_ON`.
 - Once, `enabled_accessibility_services` was found empty after on/off tests. Cause unknown. A reinstall does not clear it. Rerun `apply-setup.sh` if Home stops returning to FireDesk.
+- Boot fix: Android ignores accessibility services that are not direct-boot aware at boot, and then drops them from `enabled_accessibility_services`. `HomeService` is now `directBootAware`, Kiosk uses device-protected storage, and the service opens FireDesk on `ACTION_USER_UNLOCKED`.
+- Lock screen: `locksettings set-disabled true` (old value `false`). No PIN is set. Undo in `restore-debloat.sh`.
+- Verified 2026-11-15: reboot after a 30 s wait opens FireDesk with media and no taps.

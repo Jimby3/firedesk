@@ -1,7 +1,11 @@
 package com.jimby.firedesk
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.UserManager
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Handler
@@ -17,9 +21,13 @@ class HomeService : AccessibilityService() {
     private val uncover = Runnable { hideCover() }
 
     // Connects at boot too: a reboot clears an exit and opens FireDesk, so no boot receiver is needed.
+    // Before the first unlock MainActivity does not exist yet (only this service is direct-boot aware), so wait for unlock.
     override fun onServiceConnected() {
         Kiosk.setPaused(this, false)
-        open()
+        if (getSystemService(UserManager::class.java).isUserUnlocked) open()
+        else registerReceiver(object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) { unregisterReceiver(this); open() }
+        }, IntentFilter(Intent.ACTION_USER_UNLOCKED))
     }
 
     override fun onAccessibilityEvent(e: AccessibilityEvent) {

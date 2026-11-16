@@ -19,6 +19,7 @@
         </activity>
         <service
             android:name=".HomeService"
+            android:directBootAware="true"
             android:exported="true"
             android:label="FireDesk Home"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
