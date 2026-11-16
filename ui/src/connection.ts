@@ -3,12 +3,14 @@ export type MediaState = {
   status: 'playing' | 'paused' | 'stopped' | 'none';
   artKey: string | null; positionMs: number; durationMs: number;
 };
-export type Status = 'connecting' | 'open' | 'reconnecting';
+export type Status = 'connecting' | 'open' | 'reconnecting' | 'unpaired';
 
 const BACKOFF_MS = [500, 1000, 2000, 5000];
+/** The PC pings every 10 s. This much silence means the link is dead. */
+const SILENCE_MS = 25000;
+const UNPAIRED = 4401;
 
-/** One WebSocket to the companion. Reconnects forever with backoff. */
-// shortcut: no heartbeat, so a silent Wi-Fi drop waits for the browser to notice; add ping in Slice 2.
+/** One WebSocket to the companion. Reconnects forever with backoff, except when unpaired. */
 export function connect(
   url: string,
   onState: (m: MediaState) => void,
@@ -16,20 +18,34 @@ export function connect(
   socketFactory: (u: string) => WebSocket = u => new WebSocket(u),
 ) {
   let ws: WebSocket, tries = 0, closed = false, req = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  let watchdog: ReturnType<typeof setTimeout> | undefined;
+
+  const reconnect = () => {
+    clearTimeout(watchdog);
+    onStatus('reconnecting');
+    retryTimer = setTimeout(open, BACKOFF_MS[Math.min(tries++, BACKOFF_MS.length - 1)]);
+  };
+  const feed = () => {
+    clearTimeout(watchdog);
+    // A dead link may never fire close, so drop the socket and reconnect ourselves.
+    watchdog = setTimeout(() => { ws.onclose = null; ws.close(); reconnect(); }, SILENCE_MS);
+  };
   const open = () => {
     ws = socketFactory(url);
-    ws.onopen = () => { tries = 0; onStatus('open'); };
+    feed();
+    ws.onopen = () => { tries = 0; feed(); onStatus('open'); };
     ws.onmessage = e => {
+      feed();
       try {
         const m = JSON.parse(e.data);
         if (m.type === 'state') onState(m.media);
       } catch { /* ignore bad frames */ }
     };
-    ws.onclose = () => {
+    ws.onclose = e => {
       if (closed) return;
-      onStatus('reconnecting');
-      timer = setTimeout(open, BACKOFF_MS[Math.min(tries++, BACKOFF_MS.length - 1)]);
+      if (e?.code === UNPAIRED) { clearTimeout(watchdog); onStatus('unpaired'); return; }
+      reconnect();
     };
   };
   onStatus('connecting');
@@ -38,6 +54,7 @@ export function connect(
     send(id: string) {
       if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'action', id, req: ++req }));
     },
-    close() { closed = true; clearTimeout(timer); ws.close(); },
+    retry() { clearTimeout(retryTimer); tries = 0; onStatus('connecting'); open(); },
+    close() { closed = true; clearTimeout(retryTimer); clearTimeout(watchdog); ws.close(); },
   };
 }

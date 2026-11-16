@@ -6,9 +6,10 @@ class FakeSocket {
   sent: string[] = [];
   onopen?: () => void;
   onmessage?: (e: { data: string }) => void;
-  onclose?: () => void;
+  onclose?: ((e: { code: number }) => void) | null;
+  closed = false;
   send(s: string) { this.sent.push(s); }
-  close() { this.onclose?.(); }
+  close() { this.closed = true; this.onclose?.({ code: 1000 }); }
 }
 
 function setup() {
@@ -31,7 +32,7 @@ describe('connect', () => {
   it('close triggers reconnecting then reconnect after 500ms', () => {
     vi.useFakeTimers();
     const { sockets, onStatus } = setup();
-    sockets[0].onclose!();
+    sockets[0].onclose!({ code: 1006 });
     expect(onStatus).toHaveBeenLastCalledWith('reconnecting');
     vi.advanceTimersByTime(499);
     expect(sockets.length).toBe(1);
@@ -47,5 +48,33 @@ describe('connect', () => {
     sockets[0].readyState = 1;
     conn.send('media.playPause');
     expect(JSON.parse(sockets[0].sent[0])).toMatchObject({ type: 'action', id: 'media.playPause' });
+  });
+
+  it('4401 close sets unpaired and does not reconnect', () => {
+    vi.useFakeTimers();
+    const { sockets, onStatus, conn } = setup();
+    sockets[0].onclose!({ code: 4401 });
+    expect(onStatus).toHaveBeenLastCalledWith('unpaired');
+    vi.advanceTimersByTime(10000);
+    expect(sockets.length).toBe(1);
+    conn.retry();
+    expect(sockets.length).toBe(2);
+    vi.useRealTimers();
+  });
+
+  it('silence for 25s closes the socket and reconnects', () => {
+    vi.useFakeTimers();
+    const { sockets, onStatus } = setup();
+    sockets[0].onopen!();
+    vi.advanceTimersByTime(24000);
+    sockets[0].onmessage!({ data: '{"type":"ping"}' });
+    vi.advanceTimersByTime(24000);
+    expect(sockets[0].closed).toBe(false);
+    vi.advanceTimersByTime(1000);
+    expect(sockets[0].closed).toBe(true);
+    expect(onStatus).toHaveBeenLastCalledWith('reconnecting');
+    vi.advanceTimersByTime(500);
+    expect(sockets.length).toBe(2);
+    vi.useRealTimers();
   });
 });

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { PairScreen } from './PairScreen';
 import type { MediaState, Status } from './connection';
 
 const ICON = {
@@ -9,7 +10,10 @@ const ICON = {
 };
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 
-const STATUS_TEXT: Record<Status, string> = { connecting: 'Connecting', open: 'Connected', reconnecting: 'Reconnecting' };
+const STATUS_TEXT: Record<Status, string> = { connecting: 'Connecting', open: 'Connected', reconnecting: 'Reconnecting', unpaired: 'Not paired' };
+const EXIT_HOLD_MS = 3000;
+
+declare global { interface Window { FireDesk?: { exit(): void } } }
 
 const time = (ms: number) => {
   const s = Math.floor(ms / 1000);
@@ -22,10 +26,22 @@ function useNow(ms: number) {
   return now;
 }
 
-type Props = { media: MediaState | null; status: Status; send: (id: string) => void };
+type Props = { media: MediaState | null; status: Status; send: (id: string) => void; onPaired?: () => void };
 
-export function App({ media, status, send }: Props) {
+/** Hold the clock for 3 s to leave kiosk mode (only inside the tablet shell). */
+function useExitHold() {
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const cancel = () => clearTimeout(timer.current);
+  const start = () => {
+    cancel();
+    timer.current = setTimeout(() => { if (confirm('Exit FireDesk?')) window.FireDesk?.exit(); }, EXIT_HOLD_MS);
+  };
+  return { onPointerDown: start, onPointerUp: cancel, onPointerLeave: cancel, onPointerCancel: cancel };
+}
+
+export function App({ media, status, send, onPaired = () => {} }: Props) {
   const now = useNow(1000);
+  const exitHold = useExitHold();
   const receivedAt = useMemo(() => Date.now(), [media]);
   const m = media ?? { title: null, artist: null, album: null, status: 'none', artKey: null, positionMs: 0, durationMs: 0 };
   const idle = m.status === 'none';
@@ -39,8 +55,11 @@ export function App({ media, status, send }: Props) {
     <div class="app">
       <header class="bar">
         <span class="status"><span class={status === 'open' ? 'dot ok' : 'dot warn'} />{STATUS_TEXT[status]}</span>
-        <span>{new Date(now).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
+        <span class="clock" aria-label="Clock, hold to exit" {...exitHold}>
+          {new Date(now).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+        </span>
       </header>
+      {status === 'unpaired' ? <main class="page"><PairScreen onPaired={onPaired} /></main> :
       <main class="page" aria-label="Media">
         <div class="media">
           {m.artKey
@@ -62,7 +81,7 @@ export function App({ media, status, send }: Props) {
             </div>
           </div>
         </div>
-      </main>
+      </main>}
     </div>
   );
 }

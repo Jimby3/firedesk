@@ -13,7 +13,7 @@ function Root() {
     setConn(c);
     return c.close;
   }, []);
-  return <App media={media} status={status} send={id => conn?.send(id)} />;
+  return <App media={media} status={status} send={id => conn?.send(id)} onPaired={() => conn?.retry()} />;
 }
 
 // Press feedback on pointerdown, before the click lands.

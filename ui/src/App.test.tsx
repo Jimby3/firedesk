@@ -37,4 +37,46 @@ describe('App', () => {
     const r = render(<App media={playing} status="reconnecting" send={vi.fn()} />);
     expect(r.getByText('Reconnecting')).toBeTruthy();
   });
+
+  it('pair screen shows on unpaired', () => {
+    const r = render(<App media={null} status="unpaired" send={vi.fn()} onPaired={vi.fn()} />);
+    expect(r.getByLabelText('Pair code')).toBeTruthy();
+  });
+
+  it('wrong code shows error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403 }));
+    const onPaired = vi.fn();
+    const r = render(<App media={null} status="unpaired" send={vi.fn()} onPaired={onPaired} />);
+    fireEvent.input(r.getByLabelText('Pair code'), { target: { value: '123456' } });
+    fireEvent.click(r.getByText('Pair'));
+    expect(await r.findByText('Wrong code')).toBeTruthy();
+    expect(onPaired).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it('right code calls onPaired', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 204 }));
+    const onPaired = vi.fn();
+    const r = render(<App media={null} status="unpaired" send={vi.fn()} onPaired={onPaired} />);
+    fireEvent.input(r.getByLabelText('Pair code'), { target: { value: '123456' } });
+    fireEvent.click(r.getByText('Pair'));
+    await vi.waitFor(() => expect(onPaired).toHaveBeenCalled());
+    vi.unstubAllGlobals();
+  });
+
+  it('long-press clock 3s calls FireDesk.exit after confirm', () => {
+    vi.useFakeTimers();
+    const exit = vi.fn();
+    vi.stubGlobal('FireDesk', { exit });
+    vi.stubGlobal('confirm', vi.fn(() => true));
+    const r = render(<App media={playing} status="open" send={vi.fn()} />);
+    const clock = r.getByLabelText('Clock, hold to exit');
+    fireEvent.pointerDown(clock);
+    vi.advanceTimersByTime(2900);
+    expect(exit).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(100);
+    expect(exit).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
 });
