@@ -46,6 +46,13 @@ app.Map("/ws", async ctx =>
 app.MapGet("/art/{key}", (string key, IMedia media, HttpContext ctx) =>
     !Paired(ctx) ? Results.Unauthorized()
     : media.Art(key) is { } bytes ? Results.File(bytes, "image/jpeg") : Results.NotFound());
+app.MapGet("/icon/{key}", (string key, IVolume volume, HttpContext ctx) =>
+{
+    if (!Paired(ctx)) return Results.Unauthorized();
+    if (volume.Icon(key) is not { } png) return Results.NotFound();
+    ctx.Response.Headers.CacheControl = "private, max-age=86400";
+    return Results.File(png, "image/png");
+});
 app.MapPost("/pair", (PairRequest body, HttpContext ctx) =>
 {
     if (!SameOrigin(ctx)) return Results.StatusCode(403);

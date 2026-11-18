@@ -118,6 +118,16 @@ public class ServerTests : IDisposable
     }
 
     [Fact]
+    public async Task Icon_returns_png_or_404_and_needs_pairing()
+    {
+        var ok = await Http().GetAsync("/icon/spotify");
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+        Assert.Equal("image/png", ok.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(HttpStatusCode.NotFound, (await Http().GetAsync("/icon/nope")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Http(paired: false).GetAsync("/icon/spotify")).StatusCode);
+    }
+
+    [Fact]
     public async Task Unpaired_ws_closes_4401()
     {
         var ws = await Connect(paired: false);
