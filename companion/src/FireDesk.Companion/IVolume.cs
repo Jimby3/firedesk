@@ -18,6 +18,8 @@ public interface IVolume
     /// target is "master" or an app key. level is 0..1. Returns false if the app is not found or Core Audio fails.
     bool Set(string target, double level);
     bool Mute(string target, bool muted);
+    /// PNG of the app's exe icon, or null if the app is unknown or its icon cannot be read.
+    byte[]? Icon(string key);
 }
 
 public static class AppMatch

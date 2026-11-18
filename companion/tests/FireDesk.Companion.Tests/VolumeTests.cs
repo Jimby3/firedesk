@@ -37,4 +37,15 @@ public class VolumeTests
         Assert.False(apps[0].Muted);
         Assert.True(apps[1].Muted);
     }
+
+    [Fact]
+    public void Icon_is_png_for_an_exe()
+    {
+        var png = AppIcons.Png(@"C:\Windows\explorer.exe");
+        Assert.NotNull(png);
+        Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, png![..4]);
+    }
+
+    [Fact]
+    public void Icon_is_null_for_a_missing_file() => Assert.Null(AppIcons.Png(@"C:\nope\missing.exe"));
 }

@@ -15,6 +15,9 @@ public sealed class WindowsVolume : IVolume, IMMNotificationClient, IDisposable
     volatile bool stale;
     volatile bool newSession;
     readonly Dictionary<uint, (string Key, string Name)> names = new();
+    // Key -> exe path, and key -> icon PNG (null cached too). Both live for the process.
+    readonly Dictionary<string, string> exes = new();
+    readonly Dictionary<string, byte[]?> icons = new();
     readonly PeriodicTimer timer = new(TimeSpan.FromMilliseconds(250));
     string last = "";
 
@@ -105,8 +108,16 @@ public sealed class WindowsVolume : IVolume, IMMNotificationClient, IDisposable
             using var p = Process.GetProcessById((int)pid);
             var key = p.ProcessName.ToLowerInvariant();
             var name = key;
-            // MainModule throws for elevated processes. The key is the fallback name.
-            try { if (p.MainModule?.FileVersionInfo.FileDescription is { Length: > 0 } d) name = d; } catch (Exception) { }
+            // MainModule throws for elevated processes. The key is the fallback name, and the app gets no icon.
+            try
+            {
+                if (p.MainModule is { } mod)
+                {
+                    exes[key] = mod.FileName;
+                    if (mod.FileVersionInfo.FileDescription is { Length: > 0 } d) name = d;
+                }
+            }
+            catch (Exception) { }
             return names[pid] = (key, name);
         }
         // InvalidOperationException: the process exited between GetProcessById and ProcessName.
@@ -118,6 +129,19 @@ public sealed class WindowsVolume : IVolume, IMMNotificationClient, IDisposable
 
     public bool Mute(string target, bool muted) =>
         Apply(target, ep => ep.Mute = muted, v => v.Mute = muted);
+
+    public byte[]? Icon(string key)
+    {
+        string? exe;
+        lock (gate)
+        {
+            if (icons.TryGetValue(key, out var hit)) return hit;
+            if (!exes.TryGetValue(key, out exe)) return null;
+        }
+        var png = AppIcons.Png(exe);
+        lock (gate) icons[key] = png;
+        return png;
+    }
 
     bool Apply(string target, Action<AudioEndpointVolume> master, Action<SimpleAudioVolume> app)
     {

@@ -10,5 +10,6 @@ public class FakeVolume : IVolume
     bool Known(string target) => target == "master" || Current.Apps.Any(a => a.Key == target);
     public bool Set(string target, double level) { LastTarget = target; LastLevel = level; return Known(target); }
     public bool Mute(string target, bool muted) { LastTarget = target; LastMuted = muted; return Known(target); }
+    public byte[]? Icon(string key) => key == "spotify" ? [0x89, 0x50, 0x4E, 0x47] : null;
     public void Raise() => Changed?.Invoke();
 }
