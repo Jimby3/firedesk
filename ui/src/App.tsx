@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { PairScreen } from './PairScreen';
-import type { MediaState, Status } from './connection';
+import type { MediaState, Status, VolumeState } from './connection';
 
 const ICON = {
   prev: 'M6 6h2v12H6zm3.5 6 8.5 6V6z',
@@ -27,7 +27,8 @@ function useNow(ms: number) {
   return now;
 }
 
-type Props = { media: MediaState | null; status: Status; send: (id: string) => void; onPaired?: () => void };
+export type Send = (id: string, target?: string, value?: number) => void;
+type Props = { media: MediaState | null; volume?: VolumeState | null; status: Status; send: Send; onPaired?: () => void };
 
 /** Hold the clock for 3 s to leave kiosk mode (only inside the tablet shell). */
 function useExitHold() {
@@ -47,7 +48,7 @@ function capArt(e: Event) {
   i.style.setProperty('--h', `${i.naturalHeight * 2}px`);
 }
 
-export function App({ media, status, send, onPaired = () => {} }: Props) {
+export function App({ media, volume = null, status, send, onPaired = () => {} }: Props) {
   const now = useNow(1000);
   const exitHold = useExitHold();
   const receivedAt = useMemo(() => Date.now(), [media]);

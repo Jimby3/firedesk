@@ -1,19 +1,20 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { App } from './App';
-import { connect, type MediaState, type Status } from './connection';
+import { connect, type PcState, type Status } from './connection';
 import './styles.css';
 
 function Root() {
-  const [media, setMedia] = useState<MediaState | null>(null);
+  const [pc, setPc] = useState<PcState | null>(null);
   const [status, setStatus] = useState<Status>('connecting');
   const [conn, setConn] = useState<ReturnType<typeof connect>>();
   useEffect(() => {
-    const c = connect(`ws://${location.host}/ws`, setMedia, setStatus);
+    const c = connect(`ws://${location.host}/ws`, setPc, setStatus);
     setConn(c);
     return c.close;
   }, []);
-  return <App media={media} status={status} send={id => conn?.send(id)} onPaired={() => conn?.retry()} />;
+  return <App media={pc?.media ?? null} volume={pc?.volume ?? null} status={status}
+    send={(id, target, value) => conn?.send(id, target, value)} onPaired={() => conn?.retry()} />;
 }
 
 // Press feedback on pointerdown, before the click lands.
