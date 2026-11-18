@@ -74,9 +74,15 @@ public sealed class WindowsVolume : IVolume, IMMNotificationClient, IDisposable
         var dev = Device();
         var ep = dev.AudioEndpointVolume;
         var master = new VolumeLevel(Math.Round(ep.MasterVolumeLevelScalar, 2), ep.Mute);
-        var sessions = Sessions(dev);
-        if (outsStale) { outsStale = false; outs = Outputs.Match(Devices()); }
+        // Before Sessions: a throw here must not leak sessions, and must leave the list stale for the next poll.
+        if (outsStale)
+        {
+            outsStale = false;
+            try { outs = Outputs.Match(Devices()); }
+            catch { outsStale = true; throw; }
+        }
         var outputs = outs.Select(o => new Output(o.Key, o.Name, o.Id == dev.ID)).ToList();
+        var sessions = Sessions(dev);
         try
         {
             return new(master, AppGroups.From(sessions.Select(x =>
