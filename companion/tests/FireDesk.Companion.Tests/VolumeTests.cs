@@ -1,3 +1,5 @@
+using NAudio.CoreAudioApi;
+
 namespace FireDesk.Companion.Tests;
 
 public class VolumeTests
@@ -48,4 +50,14 @@ public class VolumeTests
 
     [Fact]
     public void Icon_is_null_for_a_missing_file() => Assert.Null(AppIcons.Png(@"C:\nope\missing.exe"));
+
+    [Fact]
+    public void PolicyConfig_sets_the_current_default_again()
+    {
+        using var en = new MMDeviceEnumerator();
+        string Id() { using var d = en.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia); return d.ID; }
+        var id = Id();
+        Assert.True(PolicyConfig.SetDefault(id));
+        Assert.Equal(id, Id());
+    }
 }
