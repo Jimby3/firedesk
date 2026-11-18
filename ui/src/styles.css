@@ -99,7 +99,9 @@ svg { width: 26px; height: 26px; fill: currentColor; }
 .vol.vert input { grid-area: slider; writing-mode: vertical-lr; direction: rtl; width: 44px; height: 100%; }
 .vol.vert input::-webkit-slider-runnable-track { width: 6px; height: 100%;
   background: linear-gradient(var(--text), var(--text)) 0 100% / 100% var(--p, 0%) no-repeat, var(--surface-2); }
-.vol.vert input::-webkit-slider-thumb { margin: 0 0 0 -8px; }
+/* DJ fader cap: as wide as the input, centered on the 6px track, with a grip line. */
+.vol.vert input::-webkit-slider-thumb { width: 44px; height: 24px; margin: 0 0 0 -19px; border-radius: 4px;
+  background: linear-gradient(var(--bg), var(--bg)) center / 60% 2px no-repeat, var(--text); }
 .vol.vert .vol-icon { grid-area: icon; position: relative; }
 .vol.vert .vol-name { grid-area: name; max-width: 100%; text-align: center; }
 .app-icon { width: 32px; height: 32px; }
