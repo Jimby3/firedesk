@@ -88,6 +88,27 @@ svg { width: 26px; height: 26px; fill: currentColor; }
 .vol.muted input { opacity: .45; }
 .vol-icon:disabled, .vol input:disabled { opacity: .35; }
 
+/* Mixer page: vertical columns. The native range turns vertical with writing-mode (WebView 126). */
+.mixer { display: flex; justify-content: center; gap: var(--s-2); height: 100%; overflow-x: auto; scrollbar-width: none; }
+.mixer::-webkit-scrollbar { display: none; }
+.mixer-div { flex: none; width: 1px; background: var(--line); margin: var(--s-3) 0; }
+.mixer-empty { align-self: center; color: var(--text-2); }
+.vol.vert { flex: 0 1 112px; min-width: 72px; height: 100%; min-height: 0; justify-items: center; gap: var(--s-1);
+  grid-template: "pct" auto "slider" minmax(0, 1fr) "icon" auto "name" auto / 100%; }
+.vol.vert .vol-pct { grid-area: pct; text-align: center; }
+.vol.vert input { grid-area: slider; writing-mode: vertical-lr; direction: rtl; width: 44px; height: 100%; }
+.vol.vert input::-webkit-slider-runnable-track { width: 6px; height: 100%;
+  background: linear-gradient(var(--text), var(--text)) 0 100% / 100% var(--p, 0%) no-repeat, var(--surface-2); }
+.vol.vert input::-webkit-slider-thumb { margin: 0 0 0 -8px; }
+.vol.vert .vol-icon { grid-area: icon; position: relative; }
+.vol.vert .vol-name { grid-area: name; max-width: 100%; text-align: center; }
+.app-icon { width: 32px; height: 32px; }
+.app-letter { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--text); font-weight: 650; }
+.vol.muted .vol-icon > .app-icon, .vol.muted .vol-icon > .app-letter { opacity: .45; filter: grayscale(1); }
+.vol-icon .vol-badge { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; padding: 2px;
+  border-radius: 50%; background: var(--bg); color: var(--danger); }
+
 /* Bigger hit area for the hold-to-exit clock. */
 /* No text selection or touch gesture, so a long press does not cancel the exit hold. */
 .clock { padding: var(--s-1) 0 var(--s-1) var(--s-4); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
