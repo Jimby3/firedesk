@@ -6,7 +6,8 @@ export type MediaState = {
 };
 export type VolumeLevel = { level: number; muted: boolean };
 export type AppVolume = { key: string; name: string; level: number; muted: boolean };
-export type VolumeState = { master: VolumeLevel; apps: AppVolume[]; playing: string | null };
+export type Output = { key: string; name: string; active: boolean };
+export type VolumeState = { master: VolumeLevel; apps: AppVolume[]; playing: string | null; outputs?: Output[] | null };
 export type PcState = { media: MediaState; volume: VolumeState | null };
 export type Status = 'connecting' | 'open' | 'reconnecting' | 'unpaired';
 
