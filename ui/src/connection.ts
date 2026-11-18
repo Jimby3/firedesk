@@ -4,6 +4,10 @@ export type MediaState = {
   artKey: string | null; positionMs: number; durationMs: number;
   app?: string | null;
 };
+export type VolumeLevel = { level: number; muted: boolean };
+export type AppVolume = { key: string; name: string; level: number; muted: boolean };
+export type VolumeState = { master: VolumeLevel; apps: AppVolume[]; playing: string | null };
+export type PcState = { media: MediaState; volume: VolumeState | null };
 export type Status = 'connecting' | 'open' | 'reconnecting' | 'unpaired';
 
 const BACKOFF_MS = [500, 1000, 2000, 5000];
@@ -14,7 +18,7 @@ const UNPAIRED = 4401;
 /** One WebSocket to the companion. Reconnects forever with backoff, except when unpaired. */
 export function connect(
   url: string,
-  onState: (m: MediaState) => void,
+  onState: (s: PcState) => void,
   onStatus: (s: Status) => void,
   socketFactory: (u: string) => WebSocket = u => new WebSocket(u),
 ) {
@@ -40,7 +44,7 @@ export function connect(
       feed();
       try {
         const m = JSON.parse(e.data);
-        if (m.type === 'state') onState(m.media);
+        if (m.type === 'state') onState({ media: m.media, volume: m.volume ?? null });
       } catch { /* ignore bad frames */ }
     };
     ws.onclose = e => {
@@ -52,8 +56,8 @@ export function connect(
   onStatus('connecting');
   open();
   return {
-    send(id: string) {
-      if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'action', id, req: ++req }));
+    send(id: string, target?: string, value?: number) {
+      if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'action', id, req: ++req, target, value }));
     },
     retry() { clearTimeout(retryTimer); tries = 0; onStatus('connecting'); open(); },
     close() { closed = true; clearTimeout(retryTimer); clearTimeout(watchdog); ws.close(); },

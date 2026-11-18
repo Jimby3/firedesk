@@ -26,7 +26,22 @@ describe('connect', () => {
     const { sockets, onState } = setup();
     const media = { title: 'Song', status: 'playing' };
     sockets[0].onmessage!({ data: JSON.stringify({ type: 'state', media }) });
-    expect(onState).toHaveBeenCalledWith(media);
+    expect(onState).toHaveBeenCalledWith({ media, volume: null });
+  });
+
+  it('state message passes volume', () => {
+    const { sockets, onState } = setup();
+    const media = { title: 'Song', status: 'playing' };
+    const volume = { master: { level: 0.5, muted: false }, apps: [], playing: null };
+    sockets[0].onmessage!({ data: JSON.stringify({ type: 'state', media, volume }) });
+    expect(onState).toHaveBeenCalledWith({ media, volume });
+  });
+
+  it('send passes target and value', () => {
+    const { sockets, conn } = setup();
+    sockets[0].readyState = 1;
+    conn.send('volume.set', 'master', 0.4);
+    expect(JSON.parse(sockets[0].sent[0])).toMatchObject({ type: 'action', id: 'volume.set', target: 'master', value: 0.4 });
   });
 
   it('close triggers reconnecting then reconnect after 500ms', () => {
