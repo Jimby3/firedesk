@@ -20,6 +20,12 @@ public class ActionRouter(IMedia media, IVolume volume)
             return ok ? Protocol.Write(new AckMsg(msg.Req)) : Protocol.Write(new ErrorMsg(msg.Req, "unknown app"));
         }
 
+        if (msg.Id == "output.set")
+        {
+            if (msg.Target is not { Length: > 0 } key) return Protocol.Write(new ErrorMsg(msg.Req, "bad value"));
+            return volume.SetOutput(key) ? Protocol.Write(new AckMsg(msg.Req)) : Protocol.Write(new ErrorMsg(msg.Req, "unknown output"));
+        }
+
         Func<Task<bool>>? run = msg.Id switch
         {
             "media.playPause" => media.PlayPause,
