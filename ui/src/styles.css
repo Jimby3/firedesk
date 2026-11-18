@@ -89,7 +89,7 @@ svg { width: 26px; height: 26px; fill: currentColor; }
 .vol-icon:disabled, .vol input:disabled { opacity: .35; }
 
 /* Mixer page: vertical columns. The native range turns vertical with writing-mode (WebView 126). */
-.mixer { display: flex; justify-content: center; gap: var(--s-2); height: 100%; overflow-x: auto; scrollbar-width: none; }
+.mixer { display: flex; justify-content: safe center; gap: var(--s-2); height: 100%; overflow-x: auto; scrollbar-width: none; }
 .mixer::-webkit-scrollbar { display: none; }
 .mixer-div { flex: none; width: 1px; background: var(--line); margin: var(--s-3) 0; }
 .mixer-empty { align-self: center; color: var(--text-2); }
