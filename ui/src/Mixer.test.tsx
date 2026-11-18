@@ -64,4 +64,35 @@ describe('Mixer', () => {
     expect(names(r.container)).toEqual(['PC']);
     expect((r.getByLabelText('PC volume') as HTMLInputElement).disabled).toBe(true);
   });
+
+  const withOut: VolumeState = {
+    ...vol,
+    outputs: [{ key: 'headset', name: 'Headset', active: true }, { key: 'speaker', name: 'Speaker', active: false }],
+  };
+
+  it('shows the output switch with the active one pressed', () => {
+    const r = render(<Mixer volume={withOut} disabled={false} send={vi.fn()} />);
+    expect(r.getByText('Headset').getAttribute('aria-pressed')).toBe('true');
+    expect(r.getByText('Speaker').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('tapping the other output sends output.set', () => {
+    const send = vi.fn();
+    const r = render(<Mixer volume={withOut} disabled={false} send={send} />);
+    fireEvent.click(r.getByText('Speaker'));
+    expect(send).toHaveBeenCalledWith('output.set', 'speaker');
+    fireEvent.click(r.getByText('Headset'));
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('no outputs gives no switch', () => {
+    const r = render(<Mixer volume={vol} disabled={false} send={vi.fn()} />);
+    expect(r.queryByRole('group', { name: 'Output device' })).toBeNull();
+  });
+
+  it('disabled state disables the switch', () => {
+    const r = render(<Mixer volume={withOut} disabled send={vi.fn()} />);
+    expect((r.getByText('Headset') as HTMLButtonElement).disabled).toBe(true);
+    expect((r.getByText('Speaker') as HTMLButtonElement).disabled).toBe(true);
+  });
 });

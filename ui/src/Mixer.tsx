@@ -13,19 +13,29 @@ function AppIcon({ app }: { app: AppVolume }) {
 
 type Props = { volume: VolumeState | null; disabled: boolean; send: Send };
 
-/** PC master column, a divider, then one column per app with an audio session, in PC order. */
+/** Output switch on top, then the PC master column, a divider, and one column per app with an audio session, in PC order. */
 export function Mixer({ volume, disabled, send }: Props) {
   const apps = volume?.apps ?? [];
+  const outputs = volume?.outputs ?? [];
   return (
-    <div class="mixer">
-      <VolumeRow vertical name="PC" target="master" level={volume?.master.level ?? 0} muted={volume?.master.muted ?? false}
-        disabled={disabled} send={send} />
-      <div class="mixer-div" aria-hidden="true" />
-      {apps.map(a => (
-        <VolumeRow vertical key={a.key} name={a.name} target={a.key} level={a.level} muted={a.muted}
-          disabled={disabled} send={send} icon={<AppIcon app={a} />} />
-      ))}
-      {apps.length === 0 && <p class="mixer-empty">No apps are using audio</p>}
+    <div class="mixer-page">
+      {outputs.length > 0 &&
+        <div class="outputs" role="group" aria-label="Output device">
+          {outputs.map(o => (
+            <button key={o.key} class="output" aria-pressed={o.active} disabled={disabled}
+              onClick={() => { if (!o.active) send('output.set', o.key); }}>{o.name}</button>
+          ))}
+        </div>}
+      <div class="mixer">
+        <VolumeRow vertical name="PC" target="master" level={volume?.master.level ?? 0} muted={volume?.master.muted ?? false}
+          disabled={disabled} send={send} />
+        <div class="mixer-div" aria-hidden="true" />
+        {apps.map(a => (
+          <VolumeRow vertical key={a.key} name={a.name} target={a.key} level={a.level} muted={a.muted}
+            disabled={disabled} send={send} icon={<AppIcon app={a} />} />
+        ))}
+        {apps.length === 0 && <p class="mixer-empty">No apps are using audio</p>}
+      </div>
     </div>
   );
 }
