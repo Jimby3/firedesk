@@ -71,6 +71,23 @@ button { touch-action: manipulation; }
 svg { width: 26px; height: 26px; fill: currentColor; }
 .play svg { width: 34px; height: 34px; }
 
+/* Volume rows under the media controls. touch-action: none keeps a slider drag from swiping the page. */
+.vols { display: grid; gap: var(--s-1); margin-top: var(--s-4); }
+.vol { display: grid; grid-template-columns: 44px minmax(0, 8em) 1fr 3ch; align-items: center; gap: var(--s-2);
+  color: var(--text-2); font-size: var(--t-sm); }
+.vol-icon { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: none; border: 0;
+  border-radius: 50%; color: var(--text); }
+.vol-icon svg { width: 22px; height: 22px; }
+.vol-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vol-pct { text-align: right; font-variant-numeric: tabular-nums; }
+.vol input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; touch-action: none; }
+.vol input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px;
+  background: linear-gradient(var(--text), var(--text)) 0 / var(--p, 0%) 100% no-repeat, var(--surface-2); }
+.vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px;
+  border-radius: 50%; background: var(--text); }
+.vol.muted input { opacity: .45; }
+.vol-icon:disabled, .vol input:disabled { opacity: .35; }
+
 /* Bigger hit area for the hold-to-exit clock. */
 /* No text selection or touch gesture, so a long press does not cancel the exit hold. */
 .clock { padding: var(--s-1) 0 var(--s-1) var(--s-4); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }

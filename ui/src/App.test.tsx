@@ -3,10 +3,11 @@ import { cleanup, fireEvent, render } from '@testing-library/preact';
 
 afterEach(cleanup);
 import { App } from './App';
-import type { MediaState } from './connection';
+import type { MediaState, VolumeState } from './connection';
 
 const playing: MediaState = { title: 'Song', artist: 'Artist', album: 'Album', status: 'playing', artKey: 'abc', positionMs: 1000, durationMs: 200000 };
 const none: MediaState = { title: null, artist: null, album: null, status: 'none', artKey: null, positionMs: 0, durationMs: 0 };
+const vol: VolumeState = { master: { level: 0.62, muted: false }, apps: [{ key: 'spotify', name: 'Spotify', level: 0.8, muted: false }], playing: 'spotify' };
 
 describe('App', () => {
   it('none state shows Nothing playing and disables play', () => {
@@ -115,5 +116,34 @@ describe('App', () => {
     expect(exit).toHaveBeenCalled();
     vi.unstubAllGlobals();
     vi.useRealTimers();
+  });
+
+  it('media tab shows PC and playing app sliders', () => {
+    const r = render(<App media={playing} volume={vol} status="open" send={vi.fn()} />);
+    const pc = r.getByLabelText('PC volume') as HTMLInputElement, sp = r.getByLabelText('Spotify volume') as HTMLInputElement;
+    expect(pc.value).toBe('62');
+    expect(sp.value).toBe('80');
+    expect(pc.disabled).toBe(false);
+    expect(sp.disabled).toBe(false);
+  });
+
+  it('no playing app shows a disabled row', () => {
+    const r = render(<App media={playing} volume={{ ...vol, playing: null }} status="open" send={vi.fn()} />);
+    expect((r.getByLabelText('No app playing volume') as HTMLInputElement).disabled).toBe(true);
+    expect((r.getByLabelText('PC volume') as HTMLInputElement).disabled).toBe(false);
+  });
+
+  it('sliders are disabled while reconnecting', () => {
+    const r = render(<App media={playing} volume={vol} status="reconnecting" send={vi.fn()} />);
+    expect((r.getByLabelText('PC volume') as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it('app slider sends the app key', () => {
+    const send = vi.fn();
+    const r = render(<App media={playing} volume={vol} status="open" send={send} />);
+    const sp = r.getByLabelText('Spotify volume') as HTMLInputElement;
+    sp.value = '30';
+    fireEvent.input(sp);
+    expect(send).toHaveBeenCalledWith('volume.set', 'spotify', 0.3);
   });
 });

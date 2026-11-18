@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { PairScreen } from './PairScreen';
+import { VolumeRow } from './VolumeRow';
 import type { MediaState, Status, VolumeState } from './connection';
 
 const ICON = {
@@ -60,6 +61,8 @@ export function App({ media, volume = null, status, send, onPaired = () => {} }:
   const sub = [m.artist, m.album].filter(Boolean).join(' · ');
   const playing = m.status === 'playing';
   const vinyl = /spotify/i.test(m.app ?? '');
+  const volOn = status === 'open' && volume !== null;
+  const app = volume?.apps.find(a => a.key === volume.playing) ?? null;
   const pages = useRef<HTMLElement>(null);
   const [pageIdx, setPageIdx] = useState(0);
 
@@ -95,6 +98,12 @@ export function App({ media, volume = null, status, send, onPaired = () => {} }:
                 <Icon d={playing ? ICON.pause : ICON.play} />
               </button>
               <button class="btn" aria-label="Next" disabled={!live} onClick={() => send('media.next')}><Icon d={ICON.next} /></button>
+            </div>
+            <div class="vols">
+              <VolumeRow name="PC" target="master" level={volume?.master.level ?? 0} muted={volume?.master.muted ?? false}
+                disabled={!volOn} send={send} />
+              <VolumeRow key={app?.key ?? 'none'} name={app?.name ?? 'No app playing'} target={app?.key ?? null}
+                level={app?.level ?? 0} muted={app?.muted ?? false} disabled={!volOn || !app} send={send} />
             </div>
           </div>
         </div>
