@@ -14,6 +14,9 @@ public sealed class WindowsVolume : IVolume, IMMNotificationClient, IDisposable
     MMDevice? dev;
     volatile bool stale;
     volatile bool newSession;
+    // Matched outputs, rebuilt when a device is added, removed, or changes state.
+    volatile bool outsStale = true;
+    List<(string Key, string Name, string Id)> outs = [];
     readonly Dictionary<uint, (string Key, string Name)> names = new();
     // Key -> exe path, and key -> icon PNG (null cached too). Both live for the process.
     readonly Dictionary<string, string> exes = new();
@@ -72,12 +75,23 @@ public sealed class WindowsVolume : IVolume, IMMNotificationClient, IDisposable
         var ep = dev.AudioEndpointVolume;
         var master = new VolumeLevel(Math.Round(ep.MasterVolumeLevelScalar, 2), ep.Mute);
         var sessions = Sessions(dev);
+        if (outsStale) { outsStale = false; outs = Outputs.Match(Devices()); }
+        var outputs = outs.Select(o => new Output(o.Key, o.Name, o.Id == dev.ID)).ToList();
         try
         {
             return new(master, AppGroups.From(sessions.Select(x =>
-                new AppVolume(x.Key, x.Name, x.S.SimpleAudioVolume.Volume, x.S.SimpleAudioVolume.Mute))));
+                new AppVolume(x.Key, x.Name, x.S.SimpleAudioVolume.Volume, x.S.SimpleAudioVolume.Mute))), Outputs: outputs);
         }
         finally { foreach (var x in sessions) x.S.Dispose(); }
+    }
+
+    /// Active render devices as (Id, FriendlyName). Disposes each device. Call under gate.
+    List<(string Id, string Name)> Devices()
+    {
+        var list = new List<(string, string)>();
+        foreach (var d in en.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active))
+            using (d) list.Add((d.ID, d.FriendlyName));
+        return list;
     }
 
     /// Sessions that are not expired and not System Sounds. The caller disposes them.
@@ -130,6 +144,18 @@ public sealed class WindowsVolume : IVolume, IMMNotificationClient, IDisposable
     public bool Mute(string target, bool muted) =>
         Apply(target, ep => ep.Mute = muted, v => v.Mute = muted);
 
+    public bool SetOutput(string key)
+    {
+        lock (gate)
+        {
+            if (outs.FirstOrDefault(o => o.Key == key) is not { Id: { } id }) return false;
+            try { if (!PolicyConfig.SetDefault(id)) return false; }
+            catch (Exception e) { Console.Error.WriteLine($"output: {e.Message}"); return false; }
+            stale = true;
+            return true;
+        }
+    }
+
     public byte[]? Icon(string key)
     {
         string? exe;
@@ -165,9 +191,9 @@ public sealed class WindowsVolume : IVolume, IMMNotificationClient, IDisposable
     }
 
     public void OnDefaultDeviceChanged(DataFlow flow, Role role, string id) { if (flow == DataFlow.Render) stale = true; }
-    public void OnDeviceStateChanged(string id, DeviceState state) { }
-    public void OnDeviceAdded(string id) { }
-    public void OnDeviceRemoved(string id) { }
+    public void OnDeviceStateChanged(string id, DeviceState state) => outsStale = true;
+    public void OnDeviceAdded(string id) => outsStale = true;
+    public void OnDeviceRemoved(string id) => outsStale = true;
     public void OnPropertyValueChanged(string id, PropertyKey key) { }
 
     public void Dispose()
