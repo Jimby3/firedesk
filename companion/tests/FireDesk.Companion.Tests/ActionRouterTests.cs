@@ -80,4 +80,30 @@ public class ActionRouterTests
         Assert.Equal("bad value", r.GetProperty("message").GetString());
         Assert.Null(volume.LastLevel);
     }
+
+    [Fact]
+    public void Output_set_acks_a_known_output()
+    {
+        var r = Send("""{"type":"action","id":"output.set","target":"speaker","req":4}""");
+        Assert.Equal("ack", r.GetProperty("type").GetString());
+        Assert.Equal(4, r.GetProperty("req").GetInt32());
+        Assert.Equal("speaker", volume.LastOutput);
+    }
+
+    [Fact]
+    public void Output_set_rejects_an_unknown_output()
+    {
+        var r = Send("""{"type":"action","id":"output.set","target":"tv","req":4}""");
+        Assert.Equal("error", r.GetProperty("type").GetString());
+        Assert.Equal("unknown output", r.GetProperty("message").GetString());
+    }
+
+    [Fact]
+    public void Output_set_needs_a_target()
+    {
+        var r = Send("""{"type":"action","id":"output.set","req":4}""");
+        Assert.Equal("error", r.GetProperty("type").GetString());
+        Assert.Equal("bad value", r.GetProperty("message").GetString());
+        Assert.Null(volume.LastOutput);
+    }
 }

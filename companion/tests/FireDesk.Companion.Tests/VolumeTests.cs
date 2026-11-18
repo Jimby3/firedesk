@@ -60,4 +60,25 @@ public class VolumeTests
         Assert.True(PolicyConfig.SetDefault(id));
         Assert.Equal(id, Id());
     }
+
+    [Fact]
+    public void Outputs_match_known_devices_in_order()
+    {
+        var got = Outputs.Match([("{2}", "Voicemod Virtual Audio Device"), ("{1}", "Q27G3XMN (NVIDIA High Definition Audio)"),
+            ("{0}", "Speakers (Razer Barracuda X 2.4)"), ("{3}", "Steam Streaming Speakers")]);
+        Assert.Equal([("headset", "Headset", "{0}"), ("speaker", "Speaker", "{1}")], got);
+    }
+
+    [Fact]
+    public void Outputs_skip_an_absent_device()
+    {
+        var got = Outputs.Match([("{1}", "Q27G3XMN (NVIDIA High Definition Audio)")]);
+        Assert.Single(got);
+        Assert.Equal("speaker", got[0].Key);
+    }
+
+    [Fact]
+    public void Outputs_serialize_in_state() =>
+        Assert.Contains("\"outputs\":[{\"key\":\"headset\",\"name\":\"Headset\",\"active\":true}]",
+            Protocol.Write(new VolumeState(new(0.5, false), [], Outputs: [new("headset", "Headset", true)])));
 }
