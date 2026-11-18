@@ -109,7 +109,8 @@ public sealed class WindowsVolume : IVolume, IMMNotificationClient, IDisposable
             try { if (p.MainModule?.FileVersionInfo.FileDescription is { Length: > 0 } d) name = d; } catch (Exception) { }
             return names[pid] = (key, name);
         }
-        catch (ArgumentException) { return null; }
+        // InvalidOperationException: the process exited between GetProcessById and ProcessName.
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return null; }
     }
 
     public bool Set(string target, double level) =>
