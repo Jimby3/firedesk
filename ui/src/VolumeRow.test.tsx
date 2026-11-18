@@ -59,4 +59,13 @@ describe('VolumeRow', () => {
     expect((r.getByLabelText('PC volume') as HTMLInputElement).disabled).toBe(true);
     expect((r.getByLabelText('Mute PC') as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it('vertical row with an icon shows the icon and a badge when muted', () => {
+    vi.useFakeTimers();
+    const r = render(row({ vertical: true, icon: <span class="app-letter">S</span>, muted: true, name: 'Spotify' }));
+    expect(r.container.querySelector('.vol')!.className).toBe('vol vert muted');
+    const btn = r.getByLabelText('Unmute Spotify');
+    expect(btn.querySelector('.app-letter')).not.toBeNull();
+    expect(btn.querySelector('.vol-badge')).not.toBeNull();
+  });
 });
