@@ -41,7 +41,7 @@ export function VolumeRow({ name, target, level, muted, disabled, send }: Props)
   const pct = Math.round((local ?? level) * 100);
   return (
     <div class={muted ? 'vol muted' : 'vol'}>
-      <button class="vol-icon" aria-label={`${muted ? 'Unmute' : 'Mute'} ${name}`} aria-pressed={muted} disabled={disabled}
+      <button class="vol-icon" aria-label={`${muted ? 'Unmute' : 'Mute'} ${name}`} disabled={disabled}
         onClick={() => target && send('volume.mute', target, muted ? 0 : 1)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={muted ? SPEAKER_OFF : SPEAKER} /></svg>
       </button>
