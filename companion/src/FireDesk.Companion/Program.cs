@@ -15,7 +15,9 @@ if (args.Contains("--probe"))
 
 var builder = WebApplication.CreateBuilder(args);
 // LAN interface only, never 0.0.0.0. Override with --urls.
-if (builder.Configuration["urls"] is null) builder.WebHost.UseUrls("http://10.0.0.77:47800");
+const string LanIp = "10.0.0.77";
+var lan = builder.Configuration["urls"] is null;
+if (lan) builder.WebHost.UseUrls($"http://{LanIp}:47800");
 builder.Services.AddSingleton<IMedia>(_ => WindowsMedia.Create().GetAwaiter().GetResult());
 builder.Services.AddSingleton<IVolume, WindowsVolume>();
 builder.Services.AddSingleton(sp => new StateHub(sp.GetRequiredService<IMedia>(), sp.GetRequiredService<IVolume>(),
@@ -54,6 +56,10 @@ app.MapPost("/pair", (PairRequest body, HttpContext ctx) =>
     });
     return Results.NoContent();
 });
+// At sign-in, Wi-Fi may not have its DHCP address yet. A failed bind ends this windowless app with no message.
+for (var i = 0; lan && i < 120 && !System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+    .Any(n => n.GetIPProperties().UnicastAddresses.Any(a => a.Address.ToString() == LanIp)); i++)
+    await Task.Delay(TimeSpan.FromSeconds(1));
 await app.StartAsync();
 using var exitSignal = new ManualResetEventSlim();
 var tray = new Thread(() =>
