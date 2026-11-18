@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { PairScreen } from './PairScreen';
 import { VolumeRow } from './VolumeRow';
+import { Mixer } from './Mixer';
 import type { MediaState, Status, VolumeState } from './connection';
 
 const ICON = {
@@ -13,7 +14,7 @@ const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="tru
 
 const STATUS_TEXT: Record<Status, string> = { connecting: 'Connecting', open: 'Connected', reconnecting: 'Reconnecting', unpaired: 'Not paired' };
 const EXIT_HOLD_MS = 3000;
-const PAGES = ['Media', 'Macros'];
+const PAGES = ['Media', 'Mixer', 'Macros'];
 
 declare global { interface Window { FireDesk?: { exit(): void } } }
 
@@ -107,6 +108,9 @@ export function App({ media, volume = null, status, send, onPaired = () => {} }:
             </div>
           </div>
         </div>
+      </section>
+      <section class="page" aria-label="Mixer">
+        <Mixer volume={volume} disabled={!volOn} send={send} />
       </section>
       <section class="page empty" aria-label="Macros">
         <h2>Macros</h2>

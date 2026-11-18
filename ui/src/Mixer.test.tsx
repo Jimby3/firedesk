@@ -13,7 +13,7 @@ const vol: VolumeState = {
   ],
   playing: 'spotify',
 };
-const names = (c: HTMLElement) => Array.from(c.querySelectorAll('.vol-name'), e => e.textContent);
+const names = (c: Element) => Array.from(c.querySelectorAll('.vol-name'), e => e.textContent);
 
 describe('Mixer', () => {
   it('shows PC first, then one vertical column per app in order', () => {
