@@ -83,7 +83,8 @@ public sealed class WindowsVolume : IVolume, IMMNotificationClient, IDisposable
         var list = new List<(AudioSessionControl, string, string)>();
         var mgr = dev.AudioSessionManager;
         // The session list is a snapshot. RefreshSessions leaks about 6 KB per call, so refresh only on a new session.
-        if (newSession) { newSession = false; mgr.RefreshSessions(); }
+        // A new session can be a new process on a reused PID, so drop the cached names too.
+        if (newSession) { newSession = false; names.Clear(); mgr.RefreshSessions(); }
         var all = mgr.Sessions;
         for (var i = 0; i < all.Count; i++)
         {
