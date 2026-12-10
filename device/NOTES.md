@@ -57,3 +57,5 @@ Device: KFONWI (onyx), Fire OS 7.3.2.9 (PS7329.3856N), Android 9 / API 28, bootl
 - The companion moved to `jimmy-pc2` (`ssh jimmy-pc2-wsl`), LAN IP `10.0.0.221`. The IP is in `Program.cs`, `build.gradle.kts`, `vite.config.ts`, and `scripts/run-pc.sh`.
 - Installed with winget: `Google.PlatformTools`, `Microsoft.DotNet.SDK.8`.
 - Admin setup: Wi-Fi profile set to Private, and inbound firewall rule `FireDesk` for TCP 47800 (Private).
+- Router (Xfinity, `10.0.0.1`): DHCP reservation `jimmy-pc2` `3C:EF:A5:C0:33:97` → `10.0.0.221`.
+- Bluetooth: tablet `08:7C:39:32:71:66` paired with the PC (`3C:EF:A5:C0:33:98`). The Store app "Bluetooth Audio Receiver" (`9N9WCLWDQS5J`) is installed. Its Open Connection button can be clicked with UI Automation (InvokePattern).
