@@ -44,3 +44,16 @@ Device: KFONWI (onyx), Fire OS 7.3.2.9 (PS7329.3856N), Android 9 / API 28, bootl
 - Lock screen: `locksettings set-disabled true` (old value `false`). No PIN is set. Undo in `restore-debloat.sh`.
 - Verified 2026-11-15: reboot after a 30 s wait opens FireDesk with media and no taps.
 - Exit gesture verified 2026-11-15: hold the clock 3 s, OK, and the launcher stays through Home. Reopening FireDesk re-arms the hijack. The WebView needs a WebChromeClient, or confirm() returns false silently.
+
+## VPN proxy (2026-11-18)
+
+- Global HTTP proxy: `adb shell settings put global http_proxy 10.0.0.195:8888`. Undo: `settings put global http_proxy :0`.
+- The proxy is gluetun `HTTPPROXY` in `services/media`, pinned to `ch-zrh-wg-403`. `FIREWALL_OUTBOUND_SUBNETS: "10.0.0.0/24"` lets it reach the companion at `10.0.0.221`. If the `mullvad` container is down, the tablet has no web and no companion.
+- Firefox 160 froze and crashed here; removed. Brave 1.80.126 (`BraveMonoarm.apk`, last build for Android 9) is the browser, for its ad blocker. It will not get updates.
+- Audio goes to the PC over Bluetooth A2DP. The PC runs the Store app "Bluetooth Audio Receiver". Click Open Connection after each reconnect.
+
+## New PC (2026-12-10)
+
+- The companion moved to `jimmy-pc2` (`ssh jimmy-pc2-wsl`), LAN IP `10.0.0.221`. The IP is in `Program.cs`, `build.gradle.kts`, `vite.config.ts`, and `scripts/run-pc.sh`.
+- Installed with winget: `Google.PlatformTools`, `Microsoft.DotNet.SDK.8`.
+- Admin setup: Wi-Fi profile set to Private, and inbound firewall rule `FireDesk` for TCP 47800 (Private).

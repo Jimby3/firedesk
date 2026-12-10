@@ -15,7 +15,7 @@ if (args.Contains("--probe"))
 
 var builder = WebApplication.CreateBuilder(args);
 // LAN interface only, never 0.0.0.0. Override with --urls.
-const string LanIp = "10.0.0.77";
+const string LanIp = "10.0.0.221";
 var lan = builder.Configuration["urls"] is null;
 if (lan) builder.WebHost.UseUrls($"http://{LanIp}:47800");
 builder.Services.AddSingleton<IMedia>(_ => WindowsMedia.Create().GetAwaiter().GetResult());

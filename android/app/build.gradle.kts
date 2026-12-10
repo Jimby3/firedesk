@@ -13,7 +13,7 @@ android {
         targetSdk = 28
         versionCode = 1
         versionName = "0.2"
-        buildConfigField("String", "PC_URL", "\"http://10.0.0.77:47800/\"")
+        buildConfigField("String", "PC_URL", "\"http://10.0.0.221:47800/\"")
     }
     buildFeatures { buildConfig = true }
     compileOptions {
